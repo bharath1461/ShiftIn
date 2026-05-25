@@ -1,6 +1,6 @@
 import Router from './router.js';
 import AppState from './lib/state.js';
-import { initAuth } from './lib/auth.js';
+import { initAuth, waitForAuthReady } from './lib/auth.js';
 import { getProfile } from './lib/supabase.js';
 import { renderSplash, renderRoleSelection, renderEmployeeLogin, renderEmployerLogin, renderEmployeeOnboarding, renderEmployerOnboarding, renderVerification } from './screens-auth.js';
 import { renderEmployeeDashboard, renderEmployerDashboard } from './screens-dashboard.js';
@@ -11,8 +11,8 @@ import { renderBrowseJobs, renderMyApplications, renderEmployerJobs } from './sc
 async function bootstrap() {
   try {
     await initAuth();
-    // Wait for auth state to settle (redirect result needs time)
-    await new Promise(r => setTimeout(r, 1200));
+    // Wait for Firebase auth state to be determined (first onAuthStateChanged)
+    await waitForAuthReady();
 
     const user = AppState.get('user');
     if (user && !AppState.get('profile')) {

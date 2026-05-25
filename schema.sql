@@ -9,7 +9,7 @@ create extension if not exists "uuid-ossp";
 -- ===================== PROFILES =====================
 create table public.profiles (
   id uuid primary key default uuid_generate_v4(),
-  firebase_uid text unique not null,
+  auth_uid uuid unique references auth.users(id) on delete cascade,
   role text not null check (role in ('student', 'employer')),
   email text,
   phone text,
@@ -91,7 +91,7 @@ alter table public.verifications enable row level security;
 
 -- Profiles: users can read all, but only update their own
 create policy "Profiles are viewable by everyone" on public.profiles for select using (true);
-create policy "Users can update own profile" on public.profiles for update using (firebase_uid = current_setting('request.jwt.claims', true)::json->>'sub');
+create policy "Users can update own profile" on public.profiles for update using (auth_uid = auth.uid());
 create policy "Users can insert own profile" on public.profiles for insert with check (true);
 
 -- Jobs: everyone can read active, employers can insert/update their own
@@ -116,7 +116,7 @@ create policy "Verifications updatable" on public.verifications for update using
 -- 3. "documents" bucket (private)
 
 -- ===================== INDEXES =====================
-create index idx_profiles_firebase_uid on public.profiles(firebase_uid);
+create index idx_profiles_auth_uid on public.profiles(auth_uid);
 create index idx_profiles_role on public.profiles(role);
 create index idx_jobs_employer on public.jobs(employer_id);
 create index idx_jobs_status on public.jobs(status);

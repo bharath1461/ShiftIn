@@ -1,4 +1,5 @@
 // ShiftIn — SPA Hash Router
+import AppState from './lib/state.js';
 const Router = {
   routes: {},
   currentRoute: null,
@@ -32,6 +33,16 @@ const Router = {
 
     if (!matchedRoute) matchedRoute = '#/';
     if (!this.routes[matchedRoute]) return;
+
+    // Theme toggling
+    const profile = AppState.get('profile');
+    const role = profile ? profile.role : localStorage.getItem('shiftin_role');
+    const isEmployerRoute = hash.includes('employer') || hash === '#/post-job' || (role === 'employer' && !hash.includes('employee') && hash !== '#/role' && hash !== '#/');
+    if (isEmployerRoute) {
+      document.body.classList.add('theme-employer');
+    } else {
+      document.body.classList.remove('theme-employer');
+    }
 
     // Transition
     app.classList.add('transitioning');

@@ -73,15 +73,13 @@ async function handleGoogleAuth(role, btnId) {
 }
 
 export function renderEmployeeLogin(el) {
-  el.innerHTML = `<header class="top-bar"><div class="flex items-center gap-sm"><span class="top-bar-brand">ShiftIn</span></div></header><main class="page-content animate-fade" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="width:100%;max-width:440px"><div class="text-center" style="margin-bottom:40px"><h1 class="text-h1 mb-sm" id="auth-title">Student Login</h1><p class="text-body-md text-on-surface-variant" id="auth-subtitle">Step into your future career today.</p></div><div class="login-card mb-lg"><div class="flex flex-col gap-md" style="margin-bottom:24px"><button class="btn-secondary" id="btn-google"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width:20px;height:20px"><span id="google-text">Sign in with Google</span></button><button class="btn-secondary" id="btn-phone"><span class="material-symbols-outlined" style="color:var(--primary-container)">phone_android</span><span id="phone-text">Mobile OTP Login</span></button></div><div id="phone-section" style="display:none"><div class="mb-md"><label class="input-label">Phone Number</label><input class="input-field" type="tel" placeholder="+91 98765 43210" id="phone-input"></div><div class="mb-md" id="otp-section" style="display:none"><label class="input-label">Enter OTP</label><input class="input-field" type="text" placeholder="123456" id="otp-input" maxlength="6"></div><button class="btn-primary mb-md" id="btn-send-otp">Send OTP</button></div><div class="divider-text"><span>or email</span></div><form id="email-form" style="display:flex;flex-direction:column;gap:24px"><div><label class="input-label">University Email</label><input class="input-field" type="email" placeholder="name@university.edu" id="email-input"></div><div><label class="input-label">Password</label><div style="position:relative"><input class="input-field" type="password" placeholder="••••••••" id="pass-input" style="padding-right:48px"><button type="button" id="toggle-pass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--outline);padding:4px" tabindex="-1"><span class="material-symbols-outlined" style="font-size:22px">visibility_off</span></button></div></div><div style="text-align:right;margin-top:-8px" id="forgot-pass-container"><a href="#" id="forgot-pass" class="text-body-sm text-primary-container" style="font-weight:500;text-decoration:none">Forgot password?</a></div><button class="btn-primary" type="submit" id="btn-signin">Sign In</button></form></div><div class="text-center"><p class="text-body-sm text-on-surface-variant mb-md" id="auth-toggle-text">New to ShiftIn? <a href="#" id="btn-toggle-mode" class="text-primary-container" style="font-weight:600">Create an account</a></p><div style="padding-top:16px;border-top:1px solid rgba(195,198,214,0.2)"><a href="#/login/employer" class="flex items-center justify-center gap-sm text-label-md text-secondary"><span class="material-symbols-outlined" style="font-size:18px">business</span>Switch to Employer Login</a></div></div></div></main>`;
+  el.innerHTML = `<header class="top-bar"><div class="flex items-center gap-sm"><span class="top-bar-brand">ShiftIn</span></div></header><main class="page-content animate-fade" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="width:100%;max-width:440px"><div class="text-center" style="margin-bottom:40px"><h1 class="text-h1 mb-sm" id="auth-title">Student Login</h1><p class="text-body-md text-on-surface-variant" id="auth-subtitle">Step into your future career today.</p></div><div class="login-card mb-lg"><form id="email-form" style="display:flex;flex-direction:column;gap:24px"><div><label class="input-label">University Email</label><input class="input-field" type="email" placeholder="name@university.edu" id="email-input"></div><div><label class="input-label">Password</label><div style="position:relative"><input class="input-field" type="password" placeholder="••••••••" id="pass-input" style="padding-right:48px"><button type="button" id="toggle-pass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--outline);padding:4px" tabindex="-1"><span class="material-symbols-outlined" style="font-size:22px">visibility_off</span></button></div></div><div style="text-align:right;margin-top:-8px" id="forgot-pass-container"><a href="#" id="forgot-pass" class="text-body-sm text-primary-container" style="font-weight:500;text-decoration:none">Forgot password?</a></div><button class="btn-primary" type="submit" id="btn-signin">Sign In</button></form></div><div class="text-center"><p class="text-body-sm text-on-surface-variant mb-md" id="auth-toggle-text">New to ShiftIn? <a href="#" id="btn-toggle-mode" class="text-primary-container" style="font-weight:600">Create an account</a></p><div style="padding-top:16px;border-top:1px solid rgba(195,198,214,0.2)"><a href="#/login/employer" class="flex items-center justify-center gap-sm text-label-md text-secondary"><span class="material-symbols-outlined" style="font-size:18px">business</span>Switch to Employer Login</a></div></div></div></main>`;
   
   let isSignUp = false;
   document.getElementById('btn-toggle-mode').onclick = (e) => {
     e.preventDefault();
     isSignUp = !isSignUp;
     document.getElementById('auth-title').textContent = isSignUp ? 'Create Student Account' : 'Student Login';
-    document.getElementById('google-text').textContent = isSignUp ? 'Sign up with Google' : 'Sign in with Google';
-    document.getElementById('phone-text').textContent = isSignUp ? 'Sign up with Mobile OTP' : 'Mobile OTP Login';
     document.getElementById('btn-signin').textContent = isSignUp ? 'Create Account' : 'Sign In';
     document.getElementById('forgot-pass-container').style.display = isSignUp ? 'none' : 'block';
     document.getElementById('auth-toggle-text').innerHTML = isSignUp 
@@ -91,7 +89,6 @@ export function renderEmployeeLogin(el) {
     // Re-bind toggle since innerHTML replaced it
     document.getElementById('btn-toggle-mode').onclick = arguments.callee;
   };
-  document.getElementById('btn-google').onclick = () => handleGoogleAuth('student', 'btn-google');
   setupPasswordToggle('toggle-pass', 'pass-input');
 
   // Forgot password handler
@@ -151,46 +148,17 @@ export function renderEmployeeLogin(el) {
     }
   };
 
-  // Phone OTP
-  document.getElementById('btn-phone').onclick = () => { document.getElementById('phone-section').style.display = 'block'; };
-  document.getElementById('btn-send-otp').onclick = async () => {
-    const phone = document.getElementById('phone-input').value.trim();
-    if (!phone) return showToast('Please enter your phone number', 'warning');
-    if (!/^\+?\d{10,15}$/.test(phone.replace(/\s/g, ''))) return showToast('Please enter a valid phone number with country code', 'warning');
-    const otpBtn = document.getElementById('btn-send-otp');
-    otpBtn.disabled = true;
-    otpBtn.textContent = 'Sending...';
-    try {
-      await sendPhoneOTP(phone);
-      document.getElementById('otp-section').style.display = 'block';
-      otpBtn.textContent = 'Verify OTP';
-      otpBtn.disabled = false;
-      otpBtn.onclick = async () => {
-        const code = document.getElementById('otp-input').value.trim();
-        if (!code || code.length < 6) return showToast('Please enter the 6-digit OTP', 'warning');
-        otpBtn.disabled = true;
-        otpBtn.textContent = 'Verifying...';
-        try {
-          const user = await verifyPhoneOTP(code);
-          const existing = await getProfile(user.uid);
-          if (existing) { AppState.set({ profile: existing, role: existing.role }); location.hash = '#/dashboard/employee'; }
-          else { AppState.set({ role: 'student' }); location.hash = '#/onboarding/employee'; }
-        } catch (e) { showToast(friendlyError(e), 'error'); otpBtn.disabled = false; otpBtn.textContent = 'Verify OTP'; }
-      };
-      showToast('OTP sent successfully!', 'success');
-    } catch (e) { showToast(friendlyError(e), 'error'); otpBtn.disabled = false; otpBtn.textContent = 'Send OTP'; }
-  };
+
 }
 
 export function renderEmployerLogin(el) {
-  el.innerHTML = `<header class="top-bar"><span class="top-bar-brand">ShiftIn</span></header><main class="page-content animate-fade" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="width:100%;max-width:440px"><div class="card card-elevated" style="margin-bottom:24px"><div class="mb-lg"><h2 class="text-h2" id="auth-title">Employer Login</h2><p class="text-body-sm text-on-surface-variant" id="auth-subtitle">Manage your job listings and applications.</p></div><div class="flex flex-col gap-md"><button class="btn-secondary" id="btn-google-emp"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" style="width:20px;height:20px"><span id="google-text">Continue with Google</span></button><div class="divider-text"><span>OR LOGIN WITH OTP</span></div><div class="mb-md"><label class="input-label">Mobile Number</label><input class="input-field" type="tel" placeholder="+91 98765 43210" id="phone-input"></div><div class="mb-md" id="otp-section" style="display:none"><label class="input-label">Enter OTP</label><input class="input-field" type="text" placeholder="123456" id="otp-input" maxlength="6"></div><button class="btn-primary" id="btn-get-otp">Get OTP</button><div class="divider-text"><span>OR EMAIL</span></div><form id="email-form-emp" style="display:flex;flex-direction:column;gap:24px"><div><label class="input-label">Work Email</label><input class="input-field" type="email" placeholder="name@company.com" id="email-input"></div><div><label class="input-label">Password</label><div style="position:relative"><input class="input-field" type="password" placeholder="••••••••" id="pass-input" style="padding-right:48px"><button type="button" id="toggle-pass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--outline);padding:4px" tabindex="-1"><span class="material-symbols-outlined" style="font-size:22px">visibility_off</span></button></div></div><div style="text-align:right;margin-top:-8px" id="forgot-pass-container"><a href="#" id="forgot-pass" class="text-body-sm text-primary-container" style="font-weight:500;text-decoration:none">Forgot password?</a></div><button class="btn-primary" type="submit" id="btn-signin">Sign In</button></form><div style="padding-top:24px;text-align:center"><p class="text-body-sm text-on-surface-variant" id="auth-toggle-text">New to ShiftIn? <a href="#" id="btn-toggle-mode" class="text-primary-container" style="font-weight:600">Create an account</a></p><div style="margin-top:16px"><a href="#/login/employee" class="text-label-md text-secondary">Switch to Student Login</a></div></div></div></div><div class="flex justify-center gap-lg" style="opacity:0.6"><div class="flex items-center gap-sm"><span class="material-symbols-outlined text-outline" style="font-size:18px">lock</span><span class="text-label-sm text-outline uppercase tracking-wider">Secure SSL</span></div><div class="flex items-center gap-sm"><span class="material-symbols-outlined text-outline" style="font-size:18px">verified</span><span class="text-label-sm text-outline uppercase tracking-wider">ISO Certified</span></div></div></div></main>`;
+  el.innerHTML = `<header class="top-bar"><span class="top-bar-brand">ShiftIn</span></header><main class="page-content animate-fade" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="width:100%;max-width:440px"><div class="card card-elevated" style="margin-bottom:24px"><div class="mb-lg"><h2 class="text-h2" id="auth-title">Employer Login</h2><p class="text-body-sm text-on-surface-variant" id="auth-subtitle">Manage your job listings and applications.</p></div><div class="flex flex-col gap-md"><form id="email-form-emp" style="display:flex;flex-direction:column;gap:24px"><div><label class="input-label">Work Email</label><input class="input-field" type="email" placeholder="name@company.com" id="email-input"></div><div><label class="input-label">Password</label><div style="position:relative"><input class="input-field" type="password" placeholder="••••••••" id="pass-input" style="padding-right:48px"><button type="button" id="toggle-pass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--outline);padding:4px" tabindex="-1"><span class="material-symbols-outlined" style="font-size:22px">visibility_off</span></button></div></div><div style="text-align:right;margin-top:-8px" id="forgot-pass-container"><a href="#" id="forgot-pass" class="text-body-sm text-primary-container" style="font-weight:500;text-decoration:none">Forgot password?</a></div><button class="btn-primary" type="submit" id="btn-signin">Sign In</button></form><div style="padding-top:24px;text-align:center"><p class="text-body-sm text-on-surface-variant" id="auth-toggle-text">New to ShiftIn? <a href="#" id="btn-toggle-mode" class="text-primary-container" style="font-weight:600">Create an account</a></p><div style="margin-top:16px"><a href="#/login/employee" class="text-label-md text-secondary">Switch to Student Login</a></div></div></div></div><div class="flex justify-center gap-lg" style="opacity:0.6"><div class="flex items-center gap-sm"><span class="material-symbols-outlined text-outline" style="font-size:18px">lock</span><span class="text-label-sm text-outline uppercase tracking-wider">Secure SSL</span></div><div class="flex items-center gap-sm"><span class="material-symbols-outlined text-outline" style="font-size:18px">verified</span><span class="text-label-sm text-outline uppercase tracking-wider">ISO Certified</span></div></div></div></main>`;
   
   let isSignUp = false;
   document.getElementById('btn-toggle-mode').onclick = (e) => {
     e.preventDefault();
     isSignUp = !isSignUp;
     document.getElementById('auth-title').textContent = isSignUp ? 'Create Employer Account' : 'Employer Login';
-    document.getElementById('google-text').textContent = isSignUp ? 'Sign up with Google' : 'Continue with Google';
     document.getElementById('btn-signin').textContent = isSignUp ? 'Create Account' : 'Sign In';
     document.getElementById('forgot-pass-container').style.display = isSignUp ? 'none' : 'block';
     document.getElementById('auth-toggle-text').innerHTML = isSignUp 
@@ -199,7 +167,6 @@ export function renderEmployerLogin(el) {
     document.getElementById('btn-toggle-mode').onclick = arguments.callee;
   };
   
-  document.getElementById('btn-google-emp').onclick = () => handleGoogleAuth('employer', 'btn-google-emp');
   setupPasswordToggle('toggle-pass', 'pass-input');
 
   const forgotLink = document.getElementById('forgot-pass');
@@ -257,33 +224,7 @@ export function renderEmployerLogin(el) {
       inputs.forEach(i => i.disabled = false);
     }
   };
-  document.getElementById('btn-get-otp').onclick = async () => {
-    const phone = document.getElementById('phone-input').value.trim();
-    if (!phone) return showToast('Please enter your phone number', 'warning');
-    if (!/^\+?\d{10,15}$/.test(phone.replace(/\s/g, ''))) return showToast('Please enter a valid phone number with country code', 'warning');
-    const otpBtn = document.getElementById('btn-get-otp');
-    otpBtn.disabled = true;
-    otpBtn.textContent = 'Sending...';
-    try {
-      await sendPhoneOTP(phone);
-      document.getElementById('otp-section').style.display = 'block';
-      otpBtn.textContent = 'Verify OTP';
-      otpBtn.disabled = false;
-      otpBtn.onclick = async () => {
-        const code = document.getElementById('otp-input').value.trim();
-        if (!code || code.length < 6) return showToast('Please enter the 6-digit OTP', 'warning');
-        otpBtn.disabled = true;
-        otpBtn.textContent = 'Verifying...';
-        try {
-          const user = await verifyPhoneOTP(code);
-          const existing = await getProfile(user.uid);
-          if (existing) { AppState.set({ profile: existing, role: existing.role }); location.hash = '#/dashboard/employer'; }
-          else { AppState.set({ role: 'employer' }); location.hash = '#/onboarding/employer'; }
-        } catch (e) { showToast(friendlyError(e), 'error'); otpBtn.disabled = false; otpBtn.textContent = 'Verify OTP'; }
-      };
-      showToast('OTP sent successfully!', 'success');
-    } catch (e) { showToast(friendlyError(e), 'error'); otpBtn.disabled = false; otpBtn.textContent = 'Get OTP'; }
-  };
+
 }
 
 export function renderEmployeeOnboarding(el) {

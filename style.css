@@ -69,6 +69,18 @@
   --shadow-high: 0 10px 30px rgba(0,0,0,0.1);
 }
 
+.theme-employer {
+  --primary: #9b0024;
+  --on-primary: #ffffff;
+  --primary-container: #cc0033;
+  --on-primary-container: #ffc4cf;
+  --inverse-primary: #ffb4ab;
+  --primary-fixed: #ffdae0;
+  --primary-fixed-dim: #ffb3c0;
+  --on-primary-fixed: #4d0012;
+  --surface-tint: #cc0033;
+}
+
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }

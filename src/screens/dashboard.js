@@ -1,6 +1,6 @@
-import { getJobs, getEmployerStats, getEmployerApplications, updateApplicationStatus } from './lib/supabase.js';
-import { showToast, showLoader, timeAgo, formatPay } from './lib/ui.js';
-import AppState from './lib/state.js';
+import { getJobs, getEmployerStats, getEmployerApplications, updateApplicationStatus } from '../lib/supabase.js';
+import { showToast, showLoader, timeAgo, formatPay } from '../lib/ui.js';
+import AppState from '../lib/state.js';
 
 export function bottomNav(active, role) {
   const empItems=[{id:'home',icon:'home',label:'Home',hash:'#/dashboard/employee'},{id:'jobs',icon:'work',label:'Jobs',hash:'#/jobs'},{id:'apps',icon:'assignment_turned_in',label:'Applications',hash:'#/my-applications'},{id:'profile',icon:'person',label:'Profile',hash:'#/profile'}];

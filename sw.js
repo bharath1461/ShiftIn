@@ -3,8 +3,8 @@ const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
-  '/app.js',
-  '/router.js',
+  '/src/app.js',
+  '/src/router.js',
   '/manifest.json',
   'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap'

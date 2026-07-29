@@ -1,8 +1,8 @@
-import { bottomNav } from './screens-dashboard.js';
-import { getJobById, createJob, createApplication, getJobApplications, getEmployerApplications, updateApplicationStatus, uploadFile, getStudentApplications } from './lib/supabase.js';
-import { signOut } from './lib/auth.js';
-import { showToast, showLoader, timeAgo, formatPay } from './lib/ui.js';
-import AppState from './lib/state.js';
+import { bottomNav } from './dashboard.js';
+import { getJobById, createJob, createApplication, getJobApplications, getEmployerApplications, updateApplicationStatus, uploadFile, getStudentApplications } from '../lib/supabase.js';
+import { signOut } from '../lib/auth.js';
+import { showToast, showLoader, timeAgo, formatPay } from '../lib/ui.js';
+import AppState from '../lib/state.js';
 
 export async function renderJobDetails(el, params) {
   const profile = AppState.get('profile');

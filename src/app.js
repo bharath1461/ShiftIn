@@ -2,10 +2,10 @@ import Router from './router.js';
 import AppState from './lib/state.js';
 import { initAuth, waitForAuthReady } from './lib/auth.js';
 import { getProfile } from './lib/supabase.js';
-import { renderSplash, renderRoleSelection, renderEmployeeLogin, renderEmployerLogin, renderEmployeeOnboarding, renderEmployerOnboarding, renderVerification } from './screens-auth.js';
-import { renderEmployeeDashboard, renderEmployerDashboard } from './screens-dashboard.js';
-import { renderJobDetails, renderApplicationFlow, renderPostJob, renderApplicantManagement, renderProfile } from './screens-features.js';
-import { renderBrowseJobs, renderMyApplications, renderEmployerJobs } from './screens-nav.js';
+import { renderSplash, renderRoleSelection, renderEmployeeLogin, renderEmployerLogin, renderEmployeeOnboarding, renderEmployerOnboarding, renderVerification } from './screens/auth.js';
+import { renderEmployeeDashboard, renderEmployerDashboard } from './screens/dashboard.js';
+import { renderJobDetails, renderApplicationFlow, renderPostJob, renderApplicantManagement, renderProfile } from './screens/features.js';
+import { renderBrowseJobs, renderMyApplications, renderEmployerJobs } from './screens/nav.js';
 
 // Initialize Firebase Auth and load profile if returning user
 async function bootstrap() {

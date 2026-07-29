@@ -1,7 +1,7 @@
-import { signInWithGoogle, sendPhoneOTP, verifyPhoneOTP, resetPassword } from './lib/auth.js';
-import { getProfile, createProfile } from './lib/supabase.js';
-import { showToast, showLoader } from './lib/ui.js';
-import AppState from './lib/state.js';
+import { signInWithGoogle, sendPhoneOTP, verifyPhoneOTP, resetPassword } from '../lib/auth.js';
+import { getProfile, createProfile } from '../lib/supabase.js';
+import { showToast, showLoader } from '../lib/ui.js';
+import AppState from '../lib/state.js';
 
 // Friendly error messages for auth errors
 function friendlyError(err) {
@@ -125,7 +125,7 @@ export function renderEmployeeLogin(el) {
     btn.textContent = isSignUp ? 'Creating Account...' : 'Signing In...';
     inputs.forEach(i => i.disabled = true);
     try {
-      const { signInWithEmail, signUpWithEmail } = await import('./lib/auth.js');
+      const { signInWithEmail, signUpWithEmail } = await import('../lib/auth.js');
       const user = isSignUp 
         ? await signUpWithEmail(email, pass)
         : await signInWithEmail(email, pass);
@@ -178,7 +178,7 @@ export function renderEmployerLogin(el) {
       forgotLink.style.pointerEvents = 'none';
       forgotLink.textContent = 'Sending...';
       try {
-        const { resetPassword } = await import('./lib/auth.js');
+        const { resetPassword } = await import('../lib/auth.js');
         await resetPassword(email);
         showToast('Password reset link sent!', 'success');
       } catch (err) { showToast(friendlyError(err), 'error'); }
@@ -202,7 +202,7 @@ export function renderEmployerLogin(el) {
     btn.textContent = isSignUp ? 'Creating Account...' : 'Signing In...';
     inputs.forEach(i => i.disabled = true);
     try {
-      const { signInWithEmail, signUpWithEmail } = await import('./lib/auth.js');
+      const { signInWithEmail, signUpWithEmail } = await import('../lib/auth.js');
       const user = isSignUp 
         ? await signUpWithEmail(email, pass)
         : await signInWithEmail(email, pass);
@@ -280,8 +280,8 @@ export function renderVerification(el) {
     btn.disabled = true; btn.innerHTML = '<span style="display:inline-block;width:20px;height:20px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite"></span> Analyzing...';
     const resultDiv = document.getElementById('verify-result');
     try {
-      const { analyzeDocument, verifySelfie } = await import('./lib/groq.js');
-      const { createVerification, updateProfile, uploadFile } = await import('./lib/supabase.js');
+      const { analyzeDocument, verifySelfie } = await import('../lib/groq.js');
+      const { createVerification, updateProfile, uploadFile } = await import('../lib/supabase.js');
       const profile = AppState.get('profile');
       // Upload files
       const frontUrl = await uploadFile('documents', `${profile.id}/front.jpg`, frontFile);

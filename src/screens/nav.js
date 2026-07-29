@@ -1,7 +1,7 @@
-import { bottomNav } from './screens-dashboard.js';
-import { getJobs, getStudentApplications, getEmployerJobs } from './lib/supabase.js';
-import { showLoader, timeAgo, formatPay } from './lib/ui.js';
-import AppState from './lib/state.js';
+import { bottomNav } from './dashboard.js';
+import { getJobs, getStudentApplications, getEmployerJobs } from '../lib/supabase.js';
+import { showLoader, timeAgo, formatPay } from '../lib/ui.js';
+import AppState from '../lib/state.js';
 
 // ===================== BROWSE ALL JOBS (Student) =====================
 export async function renderBrowseJobs(el) {

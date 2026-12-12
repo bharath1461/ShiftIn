@@ -1,12 +1,15 @@
-const CACHE_NAME = 'shiftin-v2';
+const CACHE_NAME = 'shiftin-v3';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
+  '/workspace.css',
+  '/icons/clock.svg',
   '/fonts/manrope.woff2',
   '/fonts/symbols.ttf',
   '/src/app.js',
   '/src/router.js',
+  '/src/lib/demo.js',
   '/manifest.json',
   '/icons/mark.svg',
   '/icons/pass.svg',

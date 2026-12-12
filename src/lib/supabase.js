@@ -1,3 +1,4 @@
+import { demo } from './demo.js';
 // ShiftIn — Supabase Database Service
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import AppState from './state.js';
@@ -5,6 +6,7 @@ import AppState from './state.js';
 let supabase = null;
 
 export async function getClient() {
+  if (demo) throw new Error('Live services are unavailable in demo mode.');
   if (supabase) return supabase;
   const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
   supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -38,6 +40,7 @@ export async function updateProfile(id, updates) {
 
 // ===================== JOBS =====================
 export async function getJobs(filters = {}) {
+  if (demo) return demo.getJobs(filters);
   const sb = await getClient();
   let query = sb.from('jobs').select('*, employer:profiles!employer_id(company_name, avatar_url, verification_status)').eq('status', 'active').order('created_at', { ascending: false });
   if (filters.category) query = query.eq('category', filters.category);
@@ -49,6 +52,7 @@ export async function getJobs(filters = {}) {
 }
 
 export async function getJobById(jobId) {
+  if (demo) return demo.getJobById(jobId);
   const sb = await getClient();
   const { data, error } = await sb.from('jobs').select('*, employer:profiles!employer_id(company_name, avatar_url, company_location, verification_status)').eq('id', jobId).single();
   if (error) throw error;
@@ -56,6 +60,7 @@ export async function getJobById(jobId) {
 }
 
 export async function getEmployerJobs(employerId) {
+  if (demo) return demo.getEmployerJobs(employerId);
   const sb = await getClient();
   const { data, error } = await sb.from('jobs').select('*, applications(count)').eq('employer_id', employerId).order('created_at', { ascending: false });
   if (error) throw error;
@@ -63,6 +68,7 @@ export async function getEmployerJobs(employerId) {
 }
 
 export async function createJob(jobData) {
+  if (demo) return demo.createJob(jobData);
   const sb = await getClient();
   const { data, error } = await sb.from('jobs').insert(jobData).select().single();
   if (error) throw error;
@@ -79,6 +85,7 @@ export async function updateJob(jobId, updates) {
 
 // ===================== APPLICATIONS =====================
 export async function getStudentApplications(studentId) {
+  if (demo) return demo.getStudentApplications(studentId);
   const sb = await getClient();
   const { data, error } = await sb.from('applications').select('*, job:jobs(title, pay_amount, pay_unit, location, shift_type, employer:profiles!employer_id(company_name, avatar_url))').eq('student_id', studentId).order('created_at', { ascending: false });
   if (error) throw error;
@@ -93,10 +100,9 @@ export async function getJobApplications(jobId) {
 }
 
 export async function getEmployerApplications(employerId) {
+  if (demo) return demo.getEmployerApplications(employerId);
   const sb = await getClient();
-  const { data, error } = await sb.from('applications').select('*, student:profiles!student_id(full_name, avatar_url, college, course, skills, verification_status), job:jobs!job_id(title)').eq('job:employer_id', employerId).order('created_at', { ascending: false });
-  if (error) { /* fallback */ }
-  // Fallback: get via jobs
+  // Restrict applications to jobs owned by this employer.
   const jobs = await getEmployerJobs(employerId);
   const jobIds = jobs.map(j => j.id);
   if (!jobIds.length) return [];
@@ -106,6 +112,7 @@ export async function getEmployerApplications(employerId) {
 }
 
 export async function createApplication(appData) {
+  if (demo) return demo.createApplication(appData);
   const sb = await getClient();
   const { data, error } = await sb.from('applications').insert(appData).select().single();
   if (error) throw error;
@@ -113,6 +120,7 @@ export async function createApplication(appData) {
 }
 
 export async function updateApplicationStatus(appId, status) {
+  if (demo) return demo.updateApplicationStatus(appId, status);
   const sb = await getClient();
   const { data, error } = await sb.from('applications').update({ status, updated_at: new Date().toISOString() }).eq('id', appId).select().single();
   if (error) throw error;
@@ -145,6 +153,7 @@ export async function uploadFile(bucket, path, file) {
 
 // ===================== STATS (Employer) =====================
 export async function getEmployerStats(employerId) {
+  if (demo) return demo.getEmployerStats(employerId);
   const sb = await getClient();
   const { count: jobCount } = await sb.from('jobs').select('*', { count: 'exact', head: true }).eq('employer_id', employerId).eq('status', 'active');
   const jobs = await getEmployerJobs(employerId);

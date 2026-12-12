@@ -1,3 +1,4 @@
+import { demoRole } from './lib/demo.js';
 // ShiftIn — SPA Hash Router
 
 const Router = {
@@ -31,6 +32,15 @@ const Router = {
       }
     }
 
+    if (demoRole) {
+      const allowed = demoRole === 'student'
+        ? ['#/dashboard/employee', '#/jobs', '#/saved', '#/search/:term', '#/job/:id', '#/apply/:id', '#/my-applications']
+        : ['#/dashboard/employer', '#/employer-jobs', '#/post-job', '#/applicants/:id', '#/applicants/:id/:status'];
+      if (matchedRoute !== '#/profile' && !allowed.includes(matchedRoute)) {
+        location.replace(allowed[0]);
+        return;
+      }
+    }
     if (!matchedRoute) matchedRoute = '#/';
     if (!this.routes[matchedRoute]) return;
 

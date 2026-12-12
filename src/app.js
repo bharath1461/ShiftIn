@@ -1,3 +1,4 @@
+import { demoRole, exitDemoUrl } from './lib/demo.js';
 import Router from './router.js';
 import AppState from './lib/state.js';
 import { initAuth, waitForAuthReady } from './lib/auth.js';
@@ -58,17 +59,27 @@ Router.register('#/apply/:id', renderApplicationFlow);
 Router.register('#/post-job', renderPostJob);
 Router.register('#/applicants/:id', renderApplicantManagement);
 Router.register('#/jobs', renderBrowseJobs);
+Router.register('#/search/:term', renderBrowseJobs);
+Router.register('#/saved', renderBrowseJobs);
+Router.register('#/applicants/:id/:status', renderApplicantManagement);
 Router.register('#/my-applications', renderMyApplications);
 Router.register('#/employer-jobs', renderEmployerJobs);
 Router.register('#/profile', renderProfile);
 
-// Boot then start router
-// Public entry screens can render while the session is restored.
-const publicRoute = ['', '#/', '#/role', '#/login/employee', '#/login/employer'].includes(location.hash);
-if (publicRoute) Router.init();
-bootstrap().then(() => {
-  if (!publicRoute) Router.init();
-});
+if (demoRole) {
+  const bar = document.createElement('aside');
+  bar.className = 'demo-bar';
+  bar.innerHTML = `<strong>Demo mode</strong> <span>Sample data</span><a href="${exitDemoUrl}">Exit demo</a>`;
+  document.body.prepend(bar);
+  Router.init();
+} else {
+  // Public entry screens can render while the session is restored.
+  const publicRoute = ['', '#/', '#/role', '#/login/employee', '#/login/employer'].includes(location.hash);
+  if (publicRoute) Router.init();
+  bootstrap().then(() => {
+    if (!publicRoute) Router.init();
+  });
+}
 
 // Register Service Worker
 if ('serviceWorker' in navigator) {

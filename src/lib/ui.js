@@ -7,7 +7,8 @@ export function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.id = 'shiftin-toast';
   Object.assign(toast.style, { position:'fixed',top:'24px',left:'50%',transform:'translateX(-50%)',zIndex:'999',background:colors[type],color:'#fff',padding:'12px 24px',borderRadius:'var(--radius-full)',display:'flex',alignItems:'center',gap:'8px',fontSize:'14px',fontWeight:'600',boxShadow:'0 8px 24px rgba(0,0,0,0.2)',animation:'slideUp 0.3s ease-out',maxWidth:'90vw' });
-  toast.innerHTML = `<span class="material-symbols-outlined icon-filled" style="font-size:20px">${icons[type]}</span>${message}`;
+  toast.innerHTML = `<span class="material-symbols-outlined icon-filled" style="font-size:20px">${icons[type]}</span>`;
+  toast.append(message);
   document.body.appendChild(toast);
   setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
 }

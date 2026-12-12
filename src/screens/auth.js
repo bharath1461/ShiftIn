@@ -1,3 +1,5 @@
+import { esc } from './workspace.js';
+import { demoUrl } from '../lib/demo.js';
 import { resetPassword, signInWithEmail, signUpWithEmail } from '../lib/auth.js';
 import { getProfile, createProfile } from '../lib/supabase.js';
 import { showToast } from '../lib/ui.js';
@@ -31,31 +33,31 @@ export function renderRoleSelection(el) {
     location.hash = profile.role === 'employer' ? '#/dashboard/employer' : '#/dashboard/employee';
     return;
   }
-  el.innerHTML = welcome(`
-    <h1>Get started</h1>
-    <p>Choose how you want to use ShiftIn.</p>
-    <form id="roles">
-      <label class="choice">
-        <input type="radio" name="role" value="employee" id="role-student" checked>
-        <span class="choice-icon">${icon('student')}</span>
-        <span><strong>I'm a student</strong>Find part-time jobs and internships.</span>
-      </label>
-      <label class="choice">
-        <input type="radio" name="role" value="employer" id="role-employer">
-        <span class="choice-icon">${icon('employer')}</span>
-        <span><strong>I'm an employer</strong>Post jobs and hire local students.</span>
-      </label>
-      <button class="btn-primary">Continue ${icon('arrow')}</button>
-    </form>
-    <p class="entry-foot">Already have an account? <a href="#/login/employee" id="login-link">Sign in</a></p>
-  `);
-  const form = el.querySelector('#roles');
-  const login = el.querySelector('#login-link');
-  form.onchange = () => { login.hash = '#/login/' + form.elements.role.value; };
-  form.onsubmit = e => {
-    e.preventDefault();
-    location.hash = '#/signup/' + form.elements.role.value;
-  };
+  function pathCard(employer) {
+    const role = employer ? 'employer' : 'student';
+    const route = employer ? 'employer' : 'employee';
+    return `<article class="path-card">
+      <span class="path-icon">${icon(role)}</span>
+      <div><h2>${employer ? 'Hire students' : 'Find a job'}</h2>
+        <p>${employer ? 'Post shifts, review applicants and build your team.' : 'Find local shifts and internships that fit your timetable.'}</p>
+      </div>
+      <footer>
+        <a href="#/signup/${route}" class="action" id="role-${role}">${employer ? 'Employer signup' : 'Student signup'} ${icon('arrow')}</a>
+        <a href="${demoUrl(role)}" class="try-demo" aria-label="Try ${role} demo">Try demo</a>
+      </footer>
+    </article>`;
+  }
+  el.innerHTML = `<main class="landing animate-fade">
+    <header><span class="wordmark">ShiftIn</span>
+      <a href="#/login/employee" class="action subtle">Sign in ${icon('arrow')}</a>
+    </header>
+    <section class="cover-art">
+      <div><h1>Small shifts.<br>Big moves.</h1>
+        <p>Part-time work for students and the teams that hire them.</p></div>
+      <img src="icons/pass.svg" alt="">
+    </section>
+    <section class="paths">${pathCard(false)}${pathCard(true)}</section>
+  </main>`;
 }
 
 export function renderEmployeeLogin(el) { renderAuth(el, 'student'); }
@@ -84,6 +86,7 @@ function renderAuth(el, role) {
     <p class="entry-foot">${signup ? 'Already have an account?' : 'New to ShiftIn?'}
       <a href="#/${signup ? 'login' : 'signup'}/${route}">${signup ? 'Sign in' : 'Create an account'}</a>
     </p>
+    <p class="entry-foot"><a href="#/login/${employer ? 'employee' : 'employer'}">Switch to ${employer ? 'student' : 'employer'} sign in</a></p>
   `);
   const email = el.querySelector('#email-input');
   const pass = el.querySelector('#pass-input');
@@ -128,54 +131,86 @@ function renderAuth(el, role) {
   };
 }
 
-export function renderEmployeeOnboarding(el) {
-  const user = AppState.get('user') || {};
-  el.innerHTML = `<header class="top-bar"><div class="flex items-center gap-sm"><a href="#/login/employee" class="back-btn"><span class="material-symbols-outlined">arrow_back</span></a><span class="top-bar-brand wordmark">ShiftIn</span></div></header><main class="page-content animate-fade"><div class="mb-lg"><h1 class="text-h1 mb-sm">Let's get you set up</h1><p class="text-body-md text-on-surface-variant">Complete your profile to start matching.</p></div><div class="progress-steps"><div class="progress-step active"></div><div class="progress-step active"></div><div class="progress-step"></div></div><form id="onboard-form" style="display:flex;flex-direction:column;gap:24px"><div class="card"><div class="flex flex-col gap-md"><div><label class="input-label">Full Name</label><input class="input-field" id="name" value="${user.displayName||''}" required></div><div class="grid-2"><div><label class="input-label">College / University</label><input class="input-field" id="college" required></div><div><label class="input-label">Course of Study</label><input class="input-field" id="course" required></div></div><div><label class="input-label">Current Semester</label><select class="input-field" id="semester"><option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option><option value="Sem 3">Sem 3</option><option value="Sem 4+">Sem 4+</option></select></div></div></div><div class="card"><h3 class="text-h3 mb-md">Experience & Preference</h3><div class="flex flex-col gap-md"><div><label class="input-label">Skills (comma separated)</label><input class="input-field" id="skills" placeholder="React, Python, Customer Service"></div><div><label class="input-label">Preferred Work Location</label><input class="input-field" id="location" placeholder="City or campus area"></div><div><label class="input-label">Availability</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="display:flex;align-items:center;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--outline-variant);cursor:pointer"><input type="checkbox" value="Weekday Mornings" class="avail-check" style="accent-color:var(--primary-container);width:18px;height:18px"><span class="text-label-md">Weekday Mornings</span></label><label style="display:flex;align-items:center;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--outline-variant);cursor:pointer"><input type="checkbox" value="Weekday Evenings" class="avail-check" style="accent-color:var(--primary-container);width:18px;height:18px"><span class="text-label-md">Weekday Evenings</span></label><label style="display:flex;align-items:center;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--outline-variant);cursor:pointer"><input type="checkbox" value="Weekends" class="avail-check" style="accent-color:var(--primary-container);width:18px;height:18px"><span class="text-label-md">Weekends Full</span></label><label style="display:flex;align-items:center;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--outline-variant);cursor:pointer"><input type="checkbox" value="Flexible" class="avail-check" style="accent-color:var(--primary-container);width:18px;height:18px"><span class="text-label-md">Flexible / On-call</span></label></div></div></div></div><button class="btn-primary" type="submit">Proceed to Verification</button></form></main>`;
-  document.getElementById('onboard-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const user = AppState.get('user');
-    if (!user) return showToast('Please sign in first', 'error');
-    const skills = document.getElementById('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const avail = [...document.querySelectorAll('.avail-check:checked')].map(c=>c.value);
-    try {
-      await createProfile({ auth_uid: user.uid, role: 'student', email: user.email, phone: user.phone, full_name: document.getElementById('name').value, avatar_url: user.photoURL, college: document.getElementById('college').value, course: document.getElementById('course').value, semester: document.getElementById('semester').value, skills, preferred_location: document.getElementById('location').value, availability: avail });
-      showToast('Profile created!', 'success');
-      location.hash = '#/verify';
-    } catch (e) { showToast(e.message, 'error'); }
-  };
+function setupPage(title, subtitle, body) {
+  return `<main class="desk setup animate-fade">
+    <a class="wordmark" href="#/">ShiftIn</a>
+    <div class="columns">
+      <aside><h1>${title}</h1><p>${subtitle}</p><img src="icons/pass.svg" alt=""></aside>
+      <section>${body}</section>
+    </div>
+  </main>`;
 }
 
-export function renderEmployerOnboarding(el) {
-  const user = AppState.get('user') || {};
-  el.innerHTML = `<header class="top-bar"><span class="top-bar-brand wordmark">ShiftIn</span></header><main class="page-content animate-fade" style="padding-top:40px"><div class="mb-lg text-center"><h1 class="text-h1">Grow your team with <span class="text-primary-container">ShiftIn</span></h1></div><form id="onboard-form" class="card" style="display:flex;flex-direction:column;gap:24px;max-width:600px;margin:0 auto"><div><label class="input-label">Company Name</label><input class="input-field" id="company" required></div><div class="grid-2"><div><label class="input-label">Business Type</label><select class="input-field" id="biz-type"><option value="" disabled selected>Select</option><option>Technology</option><option>Finance</option><option>Healthcare</option><option>Retail</option><option>Other</option></select></div><div><label class="input-label">Location</label><input class="input-field" id="location" placeholder="City, Country"></div></div><div><label class="input-label">Contact Person</label><input class="input-field" id="contact" value="${user.displayName||''}"></div><button class="btn-primary" type="submit">Complete Onboarding</button></form></main>`;
-  document.getElementById('onboard-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const user = AppState.get('user');
-    if (!user) return showToast('Please sign in first', 'error');
+function onboarding(el, employer) {
+  const user = AppState.get('user');
+  if (!user) { location.hash = employer ? '#/login/employer' : '#/login/employee'; return; }
+  const input = (label, name, attrs = '') => `<label class="field">${label}<input name="${name}" ${attrs}></label>`;
+  const select = (label, name, choices) => `<label class="field">${label}<select name="${name}">${choices.map(c => `<option>${c}</option>`).join('')}</select></label>`;
+  const details = employer ? `
+    ${input('Company name','company_name','required')}
+    ${select('Business type','business_type',['Technology','Finance','Healthcare','Retail','Other'])}
+    ${input('Company location','company_location')}` : `
+    ${input('College or university','college','required')}
+    ${input('Course of study','course','required')}
+    ${select('Semester','semester',['Sem 1','Sem 2','Sem 3','Sem 4+'])}
+    ${input('Skills, separated by commas','skills','placeholder="Design, writing, customer service"')}
+    ${input('Preferred work location','preferred_location')}
+    <fieldset><legend>Availability</legend>
+      ${['Weekday Mornings','Weekday Evenings','Weekends','Flexible'].map(c =>
+        `<label><input type="checkbox" name="availability" value="${c}"> ${c}</label>`).join('')}
+    </fieldset>`;
+  el.innerHTML = setupPage(employer ? 'Introduce your team' : 'Build your profile',
+    employer ? 'Tell students who they’ll be working with.' : 'Tell employers what you study and when you can work.',
+    `<form id="onboard-form" class="stack panel">
+      ${input(employer ? 'Contact person' : 'Full name','full_name','required')}
+      ${details}<button class="action">Continue to verification</button>
+    </form>`);
+  const form = el.querySelector('form');
+  form.elements.full_name.value = user.displayName || '';
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const profile = Object.fromEntries(fields);
+    if (employer) profile.contact_person = profile.full_name;
+    else {
+      profile.availability = fields.getAll('availability');
+      profile.skills = profile.skills.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    const button = form.querySelector('button');
+    button.disabled = true;
     try {
-      await createProfile({ auth_uid: user.uid, role: 'employer', email: user.email, phone: user.phone, full_name: user.displayName || document.getElementById('contact').value, avatar_url: user.photoURL, company_name: document.getElementById('company').value, business_type: document.getElementById('biz-type').value, company_location: document.getElementById('location').value, contact_person: document.getElementById('contact').value });
-      showToast('Company profile created!', 'success');
+      await createProfile({ ...profile, auth_uid: user.uid, role: employer ? 'employer' : 'student',
+        email: user.email, phone: user.phone, avatar_url: user.photoURL });
       location.hash = '#/verify';
     } catch (e) { showToast(e.message, 'error'); }
+    finally { button.disabled = false; }
   };
 }
+export function renderEmployeeOnboarding(el) { onboarding(el, false); }
+export function renderEmployerOnboarding(el) { onboarding(el, true); }
 
 export function renderVerification(el) {
-  el.innerHTML = `<header class="top-bar"><div class="flex items-center gap-sm"><a href="#/role" class="back-btn"><span class="material-symbols-outlined">arrow_back</span></a><span class="top-bar-brand">Verify your Identity</span></div></header><main class="page-content animate-fade"><div class="mb-lg"><h1 class="text-h1 mb-sm">Secure Verification</h1><p class="text-body-md text-on-surface-variant">Upload your ID document and take a selfie for AI verification.</p></div><div class="flex flex-col gap-md"><div class="card"><h3 class="text-h3 mb-md">Identity Document</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><label class="upload-zone" for="doc-front" id="front-zone"><span class="material-symbols-outlined text-on-surface-variant">add_a_photo</span><span class="text-label-sm text-on-surface-variant">Front Side</span><input type="file" id="doc-front" accept="image/*" style="display:none"></label><label class="upload-zone" for="doc-back" id="back-zone"><span class="material-symbols-outlined text-on-surface-variant">add_a_photo</span><span class="text-label-sm text-on-surface-variant">Back Side</span><input type="file" id="doc-back" accept="image/*" style="display:none"></label></div></div><div class="card"><h3 class="text-h3 mb-md">Selfie Verification</h3><label class="upload-zone" for="selfie-input" id="selfie-zone" style="aspect-ratio:auto;min-height:120px"><span class="material-symbols-outlined text-on-surface-variant">face</span><span class="text-label-sm text-on-surface-variant">Take a selfie or upload</span><input type="file" id="selfie-input" accept="image/*" capture="user" style="display:none"></label></div><div id="verify-result" style="display:none"></div><button class="btn-primary" id="btn-verify" disabled>Upload Documents First</button><button class="btn-outline mt-md" id="btn-skip" style="text-align:center;width:100%">Skip for now</button></div></main>`;
-  let frontFile=null, backFile=null, selfieFile=null;
-  const updateBtn = () => {
-    const btn = document.getElementById('btn-verify');
-    if (frontFile) { btn.disabled = false; btn.textContent = 'Verify with AI'; }
-  };
-  document.getElementById('doc-front').onchange = (e) => { frontFile=e.target.files[0]; if(frontFile){document.getElementById('front-zone').innerHTML=`<span class="material-symbols-outlined text-secondary">check_circle</span><span class="text-label-sm text-secondary">${frontFile.name}</span>`;updateBtn();} };
-  document.getElementById('doc-back').onchange = (e) => { backFile=e.target.files[0]; if(backFile) document.getElementById('back-zone').innerHTML=`<span class="material-symbols-outlined text-secondary">check_circle</span><span class="text-label-sm text-secondary">${backFile.name}</span>`; };
-  document.getElementById('selfie-input').onchange = (e) => { selfieFile=e.target.files[0]; if(selfieFile) document.getElementById('selfie-zone').innerHTML=`<span class="material-symbols-outlined text-secondary">check_circle</span><span class="text-label-sm text-secondary">${selfieFile.name}</span>`; };
+  if (!AppState.get('profile')) { location.hash = '#/role'; return; }
+  el.innerHTML = setupPage('Verify your identity', 'Upload a photo of your ID for AI verification. You can skip this step and return later.',
+    `<div class="stack panel">
+      <label class="field">Front of ID<input type="file" id="doc-front" accept="image/*"></label>
+      <label class="field">Back of ID (optional)<input type="file" id="doc-back" accept="image/*"></label>
+      <label class="field">Selfie (optional)<input type="file" id="selfie-input" accept="image/*" capture="user"></label>
+      <div id="verify-result" style="display:none"></div>
+      <button class="action" id="btn-verify" disabled>Verify with AI</button>
+      <button class="action subtle" id="btn-skip">Skip for now</button>
+    </div>`);
+  const front = el.querySelector('#doc-front');
+  front.onchange = () => { el.querySelector('#btn-verify').disabled = !front.files.length; };
   document.getElementById('btn-skip').onclick = () => {
     const profile = AppState.get('profile');
     const role = (profile && profile.role) || AppState.get('role') || localStorage.getItem('shiftin_role') || 'student';
     location.hash = role === 'employer' ? '#/dashboard/employer' : '#/dashboard/employee';
   };
   document.getElementById('btn-verify').onclick = async () => {
+    const frontFile = front.files[0];
+    const backFile = el.querySelector('#doc-back').files[0];
+    const selfieFile = el.querySelector('#selfie-input').files[0];
     if (!frontFile) return;
     const btn = document.getElementById('btn-verify');
     btn.disabled = true; btn.innerHTML = '<span style="display:inline-block;width:20px;height:20px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite"></span> Analyzing...';
@@ -198,7 +233,7 @@ export function renderVerification(el) {
       await updateProfile(profile.id, { verification_status: status, verification_result: docResult });
       resultDiv.style.display = 'block';
       const isVerified = status === 'verified';
-      resultDiv.innerHTML = `<div class="card" style="border:2px solid ${isVerified?'var(--secondary)':'var(--tertiary-container)'}"><div class="flex items-center gap-md mb-md"><span class="material-symbols-outlined icon-filled" style="font-size:32px;color:${isVerified?'var(--secondary)':'var(--tertiary-container)'}">${isVerified?'verified':'pending'}</span><div><h3 class="text-h3">${isVerified?'Verified!':'Under Review'}</h3><p class="text-body-sm text-on-surface-variant">${docResult.reason||'Processing complete'}</p></div></div><div class="flex flex-col gap-sm"><p class="text-body-sm"><strong>Document:</strong> ${docResult.document_type||'N/A'}</p><p class="text-body-sm"><strong>Name:</strong> ${docResult.extracted_name||'N/A'}</p><p class="text-body-sm"><strong>Confidence:</strong> ${Math.round((docResult.confidence_score||0)*100)}%</p></div></div>`;
+      resultDiv.innerHTML = `<div class="card" style="border:2px solid ${isVerified?'var(--secondary)':'var(--tertiary-container)'}"><div class="flex items-center gap-md mb-md"><span class="material-symbols-outlined icon-filled" style="font-size:32px;color:${isVerified?'var(--secondary)':'var(--tertiary-container)'}">${isVerified?'verified':'pending'}</span><div><h3 class="text-h3">${isVerified?'Verified!':'Under Review'}</h3><p class="text-body-sm text-on-surface-variant">${esc(docResult.reason||'Processing complete')}</p></div></div><div class="flex flex-col gap-sm"><p class="text-body-sm"><strong>Document:</strong> ${esc(docResult.document_type||'N/A')}</p><p class="text-body-sm"><strong>Name:</strong> ${esc(docResult.extracted_name||'N/A')}</p><p class="text-body-sm"><strong>Confidence:</strong> ${Math.round((docResult.confidence_score||0)*100)}%</p></div></div>`;
       btn.textContent = 'Continue to Dashboard'; btn.disabled = false;
       btn.onclick = () => { location.hash = AppState.get('role') === 'employer' ? '#/dashboard/employer' : '#/dashboard/employee'; };
       showToast(isVerified ? 'Verification complete!' : 'Submitted for review', isVerified ? 'success' : 'info');

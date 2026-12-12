@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" fill="#fffef7" stroke="#181b15" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id="star" d="M0-24Q2-3 21 0Q3 3 0 24Q-3 3-21 0Q-3-3 0-24Z"/>
+<path id="tick" d="M0-71v9"/></defs>
+<g transform="translate(169 114) rotate(13)">
+<rect x="-20" y="-104" width="40" height="23" rx="7" fill="#181b15"/>
+<path d="M-70-57l-14-14 11-11 16 16" fill="#181b15"/>
+<circle cx="7" cy="7" r="88" fill="#181b15"/><circle r="88" fill="#fffef7"/>
+<use href="#tick"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(90)"/><use href="#tick" transform="rotate(120)"/><use href="#tick" transform="rotate(150)"/><use href="#tick" transform="rotate(180)"/><use href="#tick" transform="rotate(210)"/><use href="#tick" transform="rotate(240)"/><use href="#tick" transform="rotate(270)"/><use href="#tick" transform="rotate(300)"/><use href="#tick" transform="rotate(330)"/>
+<path d="M-37-13 0 0 27-46" fill="none" stroke-width="10"/><circle r="9" fill="#d5f663"/>
+</g>
+<path d="M263 91l-59 75 36-3-15 59 72-90-40 6 17-48Z" fill="#181b15"/>
+<path d="M257 85l-59 75 36-3-15 59 72-90-40 6 17-48Z" fill="#ffaf79"/>
+<use href="#star" x="47" y="61" fill="#181b15"/><use href="#star" x="293" y="48"/>
+<use href="#star" transform="translate(85 195) scale(.62)"/>
+<path d="M56 112H9m48 16H28m39 17H46m240 39 21 12m-14-28 29 3" fill="none"/>
+</svg>

@@ -1,3 +1,4 @@
+import { demo } from './demo.js';
 // ShiftIn — Global State Manager
 const AppState = {
   _state: {
@@ -14,7 +15,7 @@ const AppState = {
     Object.assign(this._state, updates);
     this._listeners.forEach(fn => fn(this._state));
     // Persist critical state
-    if (updates.profile || updates.role) {
+    if (!demo && (updates.profile || updates.role)) {
       try { localStorage.setItem('shiftin_state', JSON.stringify({ role: this._state.role, profileId: this._state.profile?.id })); } catch {}
     }
   },
@@ -34,5 +35,6 @@ const AppState = {
   }
 };
 
-AppState.restore();
+if (demo) AppState.set({ profile: demo.profile, role: demo.profile.role });
+else AppState.restore();
 export default AppState;

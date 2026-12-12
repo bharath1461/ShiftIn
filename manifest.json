@@ -4,8 +4,8 @@
   "description": "The Part-Time Career Hub for Students — Find verified part-time jobs and connect with employers.",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#0052cc",
+  "background_color": "#f8f9f5",
+  "theme_color": "#d5f663",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

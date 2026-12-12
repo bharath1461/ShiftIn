@@ -2,16 +2,15 @@ import Router from './router.js';
 import AppState from './lib/state.js';
 import { initAuth, waitForAuthReady } from './lib/auth.js';
 import { getProfile } from './lib/supabase.js';
-import { renderSplash, renderRoleSelection, renderEmployeeLogin, renderEmployerLogin, renderEmployeeOnboarding, renderEmployerOnboarding, renderVerification } from './screens/auth.js';
+import { renderRoleSelection, renderEmployeeLogin, renderEmployerLogin, renderEmployeeOnboarding, renderEmployerOnboarding, renderVerification } from './screens/auth.js';
 import { renderEmployeeDashboard, renderEmployerDashboard } from './screens/dashboard.js';
 import { renderJobDetails, renderApplicationFlow, renderPostJob, renderApplicantManagement, renderProfile } from './screens/features.js';
 import { renderBrowseJobs, renderMyApplications, renderEmployerJobs } from './screens/nav.js';
 
-// Initialize Firebase Auth and load profile if returning user
+// Initialize Supabase Auth and load profile if returning user
 async function bootstrap() {
   try {
     await initAuth();
-    // Wait for Firebase auth state to be determined (first onAuthStateChanged)
     await waitForAuthReady();
 
     const user = AppState.get('user');
@@ -20,9 +19,9 @@ async function bootstrap() {
         const profile = await getProfile(user.uid);
         if (profile) {
           AppState.set({ profile, role: profile.role });
-          // If user just returned from Google redirect and is on splash/login, route to dashboard
+          // Resume an existing session on public entry screens.
           const hash = window.location.hash;
-          if (!hash || hash === '#/' || hash.startsWith('#/login') || hash.startsWith('#/role')) {
+          if (!hash || hash === '#/' || hash.startsWith('#/login') || hash.startsWith('#/signup') || hash.startsWith('#/role')) {
             window.location.hash = profile.role === 'employer' ? '#/dashboard/employer' : '#/dashboard/employee';
           }
         } else {
@@ -43,7 +42,9 @@ async function bootstrap() {
 }
 
 // Register all routes
-Router.register('#/', renderSplash);
+Router.register('#/', renderRoleSelection);
+Router.register('#/signup/employee', renderEmployeeLogin);
+Router.register('#/signup/employer', renderEmployerLogin);
 Router.register('#/role', renderRoleSelection);
 Router.register('#/login/employee', renderEmployeeLogin);
 Router.register('#/login/employer', renderEmployerLogin);
@@ -62,7 +63,12 @@ Router.register('#/employer-jobs', renderEmployerJobs);
 Router.register('#/profile', renderProfile);
 
 // Boot then start router
-bootstrap().then(() => Router.init());
+// Public entry screens can render while the session is restored.
+const publicRoute = ['', '#/', '#/role', '#/login/employee', '#/login/employer'].includes(location.hash);
+if (publicRoute) Router.init();
+bootstrap().then(() => {
+  if (!publicRoute) Router.init();
+});
 
 // Register Service Worker
 if ('serviceWorker' in navigator) {

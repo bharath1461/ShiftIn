@@ -1,13 +1,17 @@
-const CACHE_NAME = 'shiftin-v1';
+const CACHE_NAME = 'shiftin-v2';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
+  '/fonts/manrope.woff2',
+  '/fonts/symbols.ttf',
   '/src/app.js',
   '/src/router.js',
   '/manifest.json',
-  'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap',
-  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap'
+  '/icons/mark.svg',
+  '/icons/pass.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png'
 ];
 
 // Install — cache core assets
@@ -22,7 +26,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('shiftin-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -31,7 +35,7 @@ self.addEventListener('activate', (e) => {
 // Fetch — network first, fallback to cache
 self.addEventListener('fetch', (e) => {
   // Skip non-GET requests
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
 
   e.respondWith(
     fetch(e.request)

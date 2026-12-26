@@ -40,6 +40,8 @@ Demo data lives in memory. Reloading, changing demo roles or exiting resets it. 
 
 The build reads `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Configure email authentication and the storage buckets used by the app before testing live accounts. The current document verification integration also reads `GROQ_API_KEY` in the browser. Generated client configuration is public. Move private API calls to a server before using private keys.
 
-## License
+## Copyright and permissions
 
-MIT
+Copyright © 2026 Bharath ([@bharath1461](https://github.com/bharath1461)). All rights reserved.
+
+You’re welcome to explore the demo and share a link to this repository. Please request written permission before reusing ShiftIn’s original code, artwork or branding in another project. See [LICENSE](LICENSE) for the terms and third-party exceptions.

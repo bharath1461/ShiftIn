@@ -2,6 +2,10 @@
 
 ShiftIn is a responsive web app for students looking for part-time work and employers hiring for shifts.
 
+[![Watch the ShiftIn demo showing a student finding an evening shift and an employer shortlisting their application](brag-output/brag.jpg)](https://raw.githubusercontent.com/bharath1461/ShiftIn/main/brag-output/brag.mp4)
+
+**[Watch the 18-second demo](https://raw.githubusercontent.com/bharath1461/ShiftIn/main/brag-output/brag.mp4)** · MP4 · 1080p
+
 ## Try the demo
 
 Choose **Try demo** under **Find a job** or **Hire students** on the welcome screen. Signed-in users can open **Settings → Try demo**. Use **Settings** to switch demo roles or **Exit demo** to return.
